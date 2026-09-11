@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureAudit Enterprise // SOC Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #06080f;
+            --bg-panel: #0d1322;
+            --border-line: #1e293b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'JetBrains Mono', monospace; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            background-image: linear-gradient(rgba(13, 19, 34, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(13, 19, 34, 0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            text-align: left;
+            border-left: 3px solid var(--accent);
+            padding-left: 15px;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .panel h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-line);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        button {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: var(--accent);
+            color: var(--bg-base);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .result-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 6px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border-line);
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        .result-box.active { display: block; }
+
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .status-tag.fort { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.3); }
+        .status-tag.moyen { background: rgba(251, 191, 36, 0.15); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.3); }
+        .status-tag.faible { background: rgba(248, 113, 113, 0.15); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+        ul { padding-left: 15px; margin-top: 8px; color: var(--text-muted); }
+        li { margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SECUREAUDIT // WEB CONSOLE</h1>
+            <p>Node ID: LOCALHOST-SEC-01 // Status: ACTIVE</p>
+        </header>
+
+        <!-- Module Mot de Passe -->
+        <div class="panel">
+            <h2>🔑 Évaluation Cryptographique du Secret</h2>
+            <div class="form-group">
+                <label for="passwordInput">Chaîne cible</label>
+                <input type="password" id="passwordInput" placeholder="Entrez le secret à auditer...">
+            </div>
+            <button onclick="checkPassword()">Lancer l'analyse d'entropie</button>
+            <div id="pwdResult" class="result-box">
+                <div id="pwdBadge" class="status-tag"></div>
+                <ul id="pwdFeedback"></ul>
+            </div>
+        </div>
+
+        <!-- Module E-mail -->
+        <div class="panel">
+            <h2>🌐 Reconnaissance & Fuites d'Identité (OSINT)</h2>
+            <div class="form-group">
+                <label for="emailInput">Adresse e-mail cible</label>
+                <input type="email" id="emailInput" placeholder="operator@domain.com">
+            </div>
+            <button onclick="checkEmail()">Interroger les registres d'incidents</button>
+            <div id="emailResult" class="result-box">
+                <p id="emailStatusText" style="font-weight: 500; margin-bottom: 6px;"></p>
+                <ul id="emailPlatforms"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const resBox = document.getElementById('pwdResult');
+            const badge = document.getElementById('pwdBadge');
+            const feedbackList = document.getElementById('pwdFeedback');
+
+            if (!password) return;
+
+            const response = await fetch('/api/check-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+            const data = await response.json();
+
+            resBox.classList.add('active');
+            badge.textContent = `Niveau : ${data.level}`;
+            badge.className = `status-tag ${data.level.toLowerCase()}`;
+            
+            feedbackList.innerHTML = '';
+            data.feedback.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                feedbackList.appendChild(li);
+            });
+        }
+
+        async function checkEmail() {
+            const email = document.getElementById('emailInput').value;
+            const resBox = document.getElementById('emailResult');
+            const statusText = document.getElementById('emailStatusText');
+            const platformsList = document.getElementById('emailPlatforms');
+
+            if (!email) return;
+
+            const response = await fetch('/api/check-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await response.json();
+
+            resBox.classList.add('active');
+            platformsList.innerHTML = '';
+
+            if (data.error) {
+                statusText.style.color = 'var(--danger)';
+                statusText.textContent = data.error;
+            } else if (data.compromised) {
+                statusText.style.color = 'var(--danger)';
+                statusText.textContent = '🚨 ALERTE : Exposition confirmée dans les incidents suivants :';
+                data.platforms.forEach(p => {
+                    const li = document.createElement('li');
+                    li.textContent = p;
+                    platformsList.appendChild(li);
+                });
+            } else {
+                statusText.style.color = 'var(--success)';
+                statusText.textContent = '✅ STATUT PROPRE : Aucune fuite répertoriée.';
+            }
+        }
+    </script>
+</body>
+</html>

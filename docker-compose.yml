@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:5000 web.app:app
+    volumes:
+      - .:/app
+    ports:
+      - "5000:5000"
+    environment:
+      - HIBP_API_KEY=votre_cle_api_ici
+    restart: always
+
+  bot:
+    build: .
+    command: python bot/telegram_bot.py
+    volumes:
+      - .:/app
+    environment:
+      - TELEGRAM_BOT_TOKEN=votre_token_telegram_ici
+      - HIBP_API_KEY=votre_cle_api_ici
+    restart: always
